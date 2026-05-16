@@ -1,0 +1,90 @@
+@model IEnumerable<C26993_PrimerExamen.Models.Mesa>
+
+@{
+    ViewData["Title"] = "Mesas Reservadas";
+}
+
+<h1>Mesas Reservadas</h1>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <h4>Mesas en estado <span class="badge bg-warning">Reservada</span></h4>
+    </div>
+    <div class="col-md-6">
+        <form method="get" class="d-flex">
+            <input type="text" name="nombreCliente" class="form-control me-2" placeholder="Filtrar por nombre del cliente" value="@ViewBag.FiltroNombre" />
+            <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+            @if (!string.IsNullOrEmpty(ViewBag.FiltroNombre))
+            {
+                <a asp-action="Index" class="btn btn-outline-danger ms-2">Limpiar</a>
+            }
+        </form>
+    </div>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Número de mesa</th>
+            <th>Estado</th>
+            <th>Capacidad</th>
+            <th>Sección</th>
+            <th>Nombre del cliente</th>
+            <th>Fecha de reserva</th>
+            <th>Cantidad de comensales</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var mesa in Model)
+        {
+            <tr>
+                <td>@mesa.NumeroMesa</td>
+                <td>
+                    <span class="badge bg-warning">Reservada</span>
+                </td>
+                <td>@mesa.Capacidad</td>
+                <td>@mesa.Seccion</td>
+                <td>@mesa.NombreCliente</td>
+                <td>@(mesa.FechaReserva?.ToString("dd/MM/yyyy"))</td>
+                <td>@mesa.CantidadComensales</td>
+                <td>
+                    <a asp-action="Detalle" asp-route-id="@mesa.Id" class="btn btn-sm btn-info">Detalle</a>
+                    <a asp-action="Liberar" asp-route-id="@mesa.Id" class="btn btn-sm btn-danger" onclick="return confirm('¿Está seguro de liberar esta mesa?')">Liberar</a>
+                 </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        No hay mesas reservadas en este momento.
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Auto-cerrar alerta después de 3 segundos
+        setTimeout(function() {
+            $(".alert").fadeOut("slow");
+        }, 3000);
+    </script>
+}

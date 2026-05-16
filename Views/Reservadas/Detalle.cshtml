@@ -1,0 +1,71 @@
+@model C26993_PrimerExamen.Models.Mesa
+
+@{
+    ViewData["Title"] = "Detalle de la Reserva";
+}
+
+<h1>Detalle de la Reserva</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <strong>Información de la mesa</strong>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Número de mesa:</dt>
+                    <dd class="col-sm-8">@Model.NumeroMesa</dd>
+
+                    <dt class="col-sm-4">Estado:</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-warning">Reservada</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Capacidad:</dt>
+                    <dd class="col-sm-8">@Model.Capacidad personas</dd>
+
+                    <dt class="col-sm-4">Sección:</dt>
+                    <dd class="col-sm-8">@Model.Seccion</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <strong>Información del cliente</strong>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Identificación:</dt>
+                    <dd class="col-sm-8">@Model.IdentificacionCliente</dd>
+
+                    <dt class="col-sm-4">Nombre del cliente:</dt>
+                    <dd class="col-sm-8">@Model.NombreCliente</dd>
+
+                    <dt class="col-sm-4">Fecha de reserva:</dt>
+                    <dd class="col-sm-8">@(Model.FechaReserva?.ToString("dd/MM/yyyy"))</dd>
+
+                    <dt class="col-sm-4">Cantidad de comensales:</dt>
+                    <dd class="col-sm-8">@Model.CantidadComensales</dd>
+
+                    <dt class="col-sm-4">Monto del depósito:</dt>
+                    <dd class="col-sm-8">
+                        <strong class="text-success">₡@(Model.DepositoDeGarantia?.ToString("N2") ?? "0.00")</strong>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-12">
+        <a asp-action="Index" class="btn btn-secondary">Volver a la lista</a>
+        <a asp-action="Liberar" asp-route-id="@Model.Id" class="btn btn-danger" onclick="return confirm('¿Está seguro de liberar esta mesa?')">Liberar mesa</a>
+    </div>
+</div>

@@ -1,0 +1,83 @@
+@model IEnumerable<C26993_PrimerExamen.Models.Mesa>
+
+@{
+    ViewData["Title"] = "Mesas Disponibles";
+}
+
+<h1>Mesas Disponibles</h1>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <h4>Mesas en estado <span class="badge bg-success">Disponible</span></h4>
+    </div>
+    <div class="col-md-6">
+        <form method="get" class="d-flex">
+            <input type="number" name="numeroMesa" class="form-control me-2" placeholder="Filtrar por número de mesa" value="@ViewBag.FiltroNumero" />
+            <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+            @if (ViewBag.FiltroNumero != null)
+            {
+                <a asp-action="Index" class="btn btn-outline-danger ms-2">Limpiar</a>
+            }
+        </form>
+    </div>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Número de mesa</th>
+            <th>Estado</th>
+            <th>Capacidad</th>
+            <th>Sección</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var mesa in Model)
+        {
+            <tr>
+                <td>@mesa.NumeroMesa</td>
+                <td>
+                    <span class="badge bg-success">Disponible</span>
+                </td>
+                <td>@mesa.Capacidad</td>
+                <td>@mesa.Seccion</td>
+                <td>
+                    <a asp-action="Reservar" asp-route-id="@mesa.Id" class="btn btn-sm btn-primary">Reservar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        No hay mesas disponibles en este momento.
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Auto-cerrar alerta después de 3 segundos
+        setTimeout(function() {
+            $(".alert").fadeOut("slow");
+        }, 3000);
+    </script>
+}

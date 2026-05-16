@@ -1,0 +1,99 @@
+@{
+    ViewData["Title"] = "Reservar Mesa";
+}
+
+<h1>Reservar Mesa</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <strong>Información de la mesa</strong>
+            </div>
+            <div class="card-body">
+                <p><strong>Número de mesa:</strong> @ViewBag.NumeroMesa</p>
+                <p><strong>Capacidad:</strong> @ViewBag.Capacidad personas</p>
+                <p><strong>Precio por persona:</strong> ₡@ViewBag.PrecioPorPersona.ToString("N2")</p>
+            </div>
+        </div>
+
+        <form method="post" asp-action="Reservar" asp-route-id="@ViewBag.MesaId">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label for="identificacion" class="control-label">Identificación del cliente</label>
+                <input type="text" name="identificacion" id="identificacion" class="form-control" required />
+                <span class="text-muted small">Requerido</span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="nombreCliente" class="control-label">Nombre del cliente</label>
+                <input type="text" name="nombreCliente" id="nombreCliente" class="form-control" required />
+                <span class="text-muted small">Requerido</span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="fechaReserva" class="control-label">Fecha de la reserva</label>
+                <input type="date" name="fechaReserva" id="fechaReserva" class="form-control" required />
+                <span class="text-muted small">Requerido</span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="cantidadComensales" class="control-label">Cantidad de comensales</label>
+                <input type="number" name="cantidadComensales" id="cantidadComensales" class="form-control" min="1" max="@ViewBag.Capacidad" required />
+                <span class="text-muted small">Máximo: @ViewBag.Capacidad personas</span>
+            </div>
+
+            <div class="form-group mb-3">
+                <div class="alert alert-info">
+                    <strong>Depósito de garantía:</strong>
+                    <span id="depositoPreview">₡0.00</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">Confirmar reserva</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Calcular depósito en tiempo real (solo para vista previa)
+        const precioPorPersona = @ViewBag.PrecioPorPersona;
+        const inputComensales = document.getElementById('cantidadComensales');
+        const depositoSpan = document.getElementById('depositoPreview');
+
+        function calcularDepositoPreview(cantidad) {
+            const total = precioPorPersona * cantidad;
+            if (cantidad < 4) {
+                return total;
+            } else if (cantidad >= 4 && cantidad < 8) {
+                return total * 0.75;
+            } else {
+                return total * 0.50;
+            }
+        }
+
+        function actualizarDeposito() {
+            const cantidad = parseInt(inputComensales.value) || 0;
+            if (cantidad > 0) {
+                const deposito = calcularDepositoPreview(cantidad);
+                depositoSpan.textContent = '₡' + deposito.toFixed(2);
+            } else {
+                depositoSpan.textContent = '₡0.00';
+            }
+        }
+
+        inputComensales.addEventListener('input', actualizarDeposito);
+        actualizarDeposito();
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
